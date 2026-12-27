@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <title>1000</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="1000">
 <meta name="description" content="AI 없이, 내 생각으로, 매일 1000자.">
 <meta name="theme-color" content="#fbfbfa">
 <link rel="manifest" href="manifest.webmanifest">
@@ -90,8 +93,36 @@
     .app.side-open .side{display:flex;position:fixed;inset:0 auto 0 0;width:248px;z-index:8;box-shadow:6px 0 24px rgba(0,0,0,.08)}
     .app.side-open #scrim{display:block}
     #bMenu{display:inline-block}
-    .editor-wrap{padding:20px}
+    .editor-wrap{padding:18px 20px 28px}
   }
+  /* ── 모바일 ── */
+  @media (max-width:720px),(pointer:coarse){
+    html,body{height:100dvh;-webkit-tap-highlight-color:transparent}
+    .app{height:100dvh}
+    .app{grid-template-columns:minmax(0,1fr)}
+    .work{grid-template-rows:auto 1fr auto;min-width:0}
+    #bSnap{display:none}
+    #bSnap2{display:block !important}
+    .page{min-width:0}
+    .menubar{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:2px}
+    .menubar button,.menu summary{font-size:14px;padding:9px 11px;min-height:40px}
+    .menu .drop{position:fixed;left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-height:70dvh;overflow:auto;border-radius:14px}
+    .menu .drop button,.menu .drop label{padding:12px 12px;font-size:15px}
+    .menu select{font-size:15px;padding:4px 8px}
+    #q{font-size:16px !important}
+    .page input.t{font-size:22px;margin-bottom:14px}
+    .page textarea{font-size:max(16px,var(--fs,16px));min-height:50dvh;line-height:1.75}
+    .status{padding:6px 16px calc(6px + env(safe-area-inset-bottom));gap:10px;font-size:12px;border-top:1px solid var(--line)}
+    .bar{width:48px}
+    #sSaved{display:none}
+    .side{padding-top:env(safe-area-inset-top)}
+    .app.side-open .side{width:min(84vw,300px)}
+    .item{padding:12px 10px}
+    .routine .r{padding:7px 0;font-size:14px}
+    .routine button{font-size:13px;padding:4px 6px}
+    #revise{left:12px;right:12px;width:auto;bottom:calc(52px + env(safe-area-inset-bottom))}
+  }
+  @media (max-width:380px){#sDots{display:none}}
 </style>
 </head>
 <body>
@@ -109,6 +140,7 @@
       <button id="bNew" title="새 메모 (Alt+N)">새 메모</button>
       <button id="bSnap" title="지금 버전 보관">버전 저장</button>
       <details class="menu"><summary>···</summary><div class="drop">
+        <button id="bSnap2" style="display:none">버전 저장</button>
         <label>이전 버전 <select id="snaps"><option value="">선택</option></select></label>
         <label>글자 크기 <select id="fs"><option>14</option><option>15</option><option selected>16</option><option>17</option><option>18</option></select></label>
         <label>붙여넣기 막기 <input type="checkbox" id="noPaste"></label>
@@ -220,8 +252,9 @@ $("title").oninput=edit;$("body").oninput=edit;
 // 붙여넣기 막기 (기본 켜짐) — 내 손으로 쓴 글만
 if(st.noPaste===undefined)st.noPaste=true;$("noPaste").checked=st.noPaste;
 $("noPaste").onchange=e=>{st.noPaste=e.target.checked;save()};
-function blockMsg(){const s=$("sSaved"),o=s.textContent;s.textContent="붙여넣기는 막혀 있어요 — 직접 써 보세요";s.style.color="var(--accent)";
-  setTimeout(()=>{s.textContent=o;s.style.color=""},2200)}
+function blockMsg(){const s=$("sSaved"),o=s.textContent;s.textContent="붙여넣기는 막혀 있어요 — 직접 써 보세요";s.style.color="var(--accent)";s.style.display="inline";
+  setTimeout(()=>{s.textContent=o;s.style.color="";s.style.display=""},2200)}
+$("body").addEventListener("beforeinput",e=>{const t=e.inputType||"";if(free&&t.startsWith("delete")){e.preventDefault();return}if(st.noPaste&&(t==="insertFromPaste"||t==="insertFromDrop")){e.preventDefault();blockMsg()}});
 ["paste","drop"].forEach(ev=>$("body").addEventListener(ev,e=>{if(st.noPaste){e.preventDefault();blockMsg()}}));
 $("body").addEventListener("keydown",e=>{if(free&&(e.key==="Backspace"||e.key==="Delete")){e.preventDefault();return}if(e.key==="Tab"){e.preventDefault();document.execCommand("insertText",false,"    ")}});
 $("q").oninput=renderList;$("bNew").onclick=()=>{newDoc();$("app").classList.remove("side-open")};
@@ -249,7 +282,7 @@ $("resFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const
 $("bTxt").onclick=()=>dl("txt");$("bMd").onclick=()=>dl("md");
 $("fs").value=st.fs;document.documentElement.style.setProperty("--fs",st.fs+"px");
 $("fs").onchange=e=>{st.fs=e.target.value;document.documentElement.style.setProperty("--fs",st.fs+"px");save()};
-$("bToday").onclick=openToday;
+$("bToday").onclick=openToday;$("bSnap2").onclick=()=>$("bSnap").click();
 $("bFocus").onclick=()=>$("app").classList.toggle("focus");
 // 가리기 화면 (업무용 표)
 (function(){const rows=[["구분","항목","담당","진행","비고"],["운영","주간 회의 자료","팀","진행 중","수요일"],["운영","월간 비용 정리","팀","완료",""],["기획","신규 프로젝트 검토","팀","검토",""],["관리","재고 점검","팀","예정","월말"],["보고","주간 보고서","팀","작성 중",""]];
