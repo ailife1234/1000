@@ -22,7 +22,7 @@
 <style>
   :root{
     --bg:#fbfbfa; --side:#f4f3f0; --line:#e6e4df; --text:#1d1d1b; --muted:#9a978f; --soft:#c9c6bf;
-    --accent:#e2611d; --sel:#e9e7e2;
+    --accent:#e2611d; --sel:#e9e7e2; --muted2:#6b6861;
     --font:-apple-system,"SF Pro Text","Pretendard","Apple SD Gothic Neo","맑은 고딕","Malgun Gothic",sans-serif;
   }
   *{box-sizing:border-box}
@@ -38,7 +38,9 @@
   .routine .r .c{width:7px;height:7px;border-radius:50%;border:1px solid var(--soft);flex:none}
   .routine .r.ok .c{background:var(--accent);border-color:var(--accent)}
   .routine .r .c{font-size:0}
-  .routine button{margin-left:auto;border:none;background:none;color:var(--muted);font-size:11.5px;cursor:pointer;padding:0}
+  .routine .r .lb{flex:1;min-width:0}
+  .routine .r .lb em{font-style:normal;color:var(--accent);white-space:nowrap}
+  .routine button{margin-left:auto;border:none;background:none;color:var(--muted2);font-size:11.5px;cursor:pointer;padding:4px 6px;margin-right:-6px;white-space:nowrap;flex:none;min-height:28px;border-radius:6px}
   .routine button:hover{color:var(--accent)}
   .routine .tip{color:var(--muted);font-size:11.5px;margin-top:10px}
   .routine .tip a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--soft)}
@@ -65,9 +67,11 @@
   .page{width:100%;max-width:660px;display:flex;flex-direction:column}
   .topic{display:flex;align-items:baseline;gap:10px;color:var(--muted);font-size:12.5px;margin:-6px 0 18px;min-height:18px}
   .topic .tg{font-size:11px;letter-spacing:.04em}
+  .topic{flex-wrap:wrap;row-gap:2px}
+  .topic .tg{white-space:nowrap}
   .topic .tx{color:#55534d;cursor:pointer}
   .topic .tx:hover{color:var(--text)}
-  .topic button{border:none;background:none;color:var(--muted);cursor:pointer;padding:0;font-size:12px}
+  .topic button{border:none;background:none;color:var(--muted2);cursor:pointer;padding:4px 6px;margin:-4px -6px;font-size:12px;white-space:nowrap;border-radius:6px}
   .topic button:hover{color:var(--accent)}
   .page input.t{border:none;outline:none;font-size:24px;font-weight:600;letter-spacing:-.01em;padding:0;margin-bottom:18px;background:none}
   .page input.t::placeholder,.page textarea::placeholder{color:var(--soft)}
@@ -82,12 +86,28 @@
   #sDots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--line);margin-left:3px;vertical-align:middle}
   #sDots i.p{background:var(--soft)}#sDots i.ok{background:var(--accent)}
   /* 고치기 타이머 */
-  #revise{display:none;position:fixed;right:24px;bottom:44px;width:270px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.07);padding:16px 18px;font-size:12.5px;z-index:6}
+  #revise{display:none;position:fixed;right:16px;bottom:40px;width:240px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.07);padding:14px 16px;font-size:12.5px;z-index:6}
   #revise.on{display:block}
+  body.rev-on .page textarea{padding-bottom:240px}
   #revise b{font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.04em}
-  #revise a{color:var(--muted);text-decoration:none;font-size:11.5px}
-  #revise .tm{font-size:30px;font-weight:300;letter-spacing:.02em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
-  #revise ol{margin:0;padding-left:16px;line-height:1.75;color:#444}
+  #revise a{color:var(--muted2);text-decoration:none;font-size:11.5px}
+  #revise .tm{font-size:28px;font-weight:300;letter-spacing:.02em;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+  #revise .tm.done{color:var(--accent);font-size:20px;font-weight:500;margin:8px 0 8px}
+  #revise .ctl{display:flex;gap:6px;margin-bottom:8px}
+  #revise .ctl button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 12px;cursor:pointer;color:var(--text);font-size:12px;white-space:nowrap;min-height:30px}
+  #revise .ctl button:hover{border-color:var(--soft)}
+  #revise ol{margin:0;padding:0;list-style:none;color:#444}
+  #revise li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;line-height:1.5;cursor:pointer;user-select:none}
+  #revise li::before{content:"";flex:none;width:12px;height:12px;margin-top:3px;border:1px solid var(--soft);border-radius:3px}
+  #revise li.ok{color:var(--soft);text-decoration:line-through}
+  #revise li.ok::before{background:var(--accent);border-color:var(--accent)}
+  #revise .rsum{margin-top:8px;font-size:11.5px;color:var(--muted2)}
+  #revise .rsum.all{color:var(--accent)}
+  .note{margin-top:14px;font-size:11.5px;color:var(--muted)}
+  .note a{color:var(--muted2);text-decoration:none;border-bottom:1px solid var(--soft);cursor:pointer;white-space:nowrap}
+  .status .sub{color:var(--soft)}
+  #sCheer{color:var(--accent);display:none}
+  #sCheer.on{display:inline}
   .free textarea{background:#fffcf6 !important}
   /* 집중 모드 */
   .focus{grid-template-columns:1fr}.focus .side{display:none}
@@ -100,8 +120,8 @@
   body.covered #cover{display:block}
   #bMenu{display:none;margin-right:auto}
   #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.18);z-index:7}
-  @media (max-width:720px){
-    .app{grid-template-columns:1fr}
+  @media (max-width:900px){
+    .app{grid-template-columns:minmax(0,1fr)}
     .side{display:none}
     .app.side-open .side{display:flex;position:fixed;inset:0 auto 0 0;width:248px;z-index:8;box-shadow:6px 0 24px rgba(0,0,0,.08)}
     .app.side-open #scrim{display:block}
@@ -129,15 +149,21 @@
     .page textarea{font-size:max(16px,var(--fs,16px));min-height:50dvh;line-height:1.75}
     .status{padding:6px 16px calc(6px + env(safe-area-inset-bottom));gap:10px;font-size:12px;border-top:1px solid var(--line)}
     .bar{width:48px}
-    #sSaved{display:none}
     .side{padding-top:env(safe-area-inset-top)}
     .app.side-open .side{width:min(84vw,300px)}
     .item{padding:12px 10px}
     .routine .r{padding:7px 0;font-size:14px}
-    .routine button{font-size:13px;padding:4px 6px}
-    #revise{left:12px;right:12px;width:auto;bottom:calc(52px + env(safe-area-inset-bottom))}
+    .routine button{font-size:14px;padding:8px 12px;margin-right:-8px;min-height:40px;color:var(--text);background:#ebe9e4}
+    .topic{font-size:14px}
+    .topic button{font-size:14px;padding:10px 12px;margin:-6px 0;min-height:40px;color:var(--text)}
+    #revise{left:12px;right:12px;width:auto;bottom:calc(64px + env(safe-area-inset-bottom));padding:12px 14px}
+    #revise .ctl button{min-height:40px;font-size:14px;padding:8px 16px}
+    #revise li{padding:7px 0;font-size:14px}
+    #revise a{font-size:14px;padding:6px 0}
+    body.rev-on .page textarea{padding-bottom:320px}
+    .note{font-size:12.5px}
   }
-  @media (max-width:430px){#sDots{display:none}}
+  @media (max-width:430px){#sDots{display:none}.status{flex-wrap:wrap;row-gap:2px}.status .spacer{display:none}#sMemo{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -150,7 +176,7 @@
   </aside>
   <div class="work">
     <div class="menubar">
-      <button id="bMenu" title="목록 열기">목록</button>
+      <button id="bMenu" title="목록 열기" aria-label="목록 열기">☰ 목록</button>
       <button id="bToday" title="오늘 날짜 메모">오늘</button>
       <button id="bNew" title="새 메모 (Alt+N)">새 메모</button>
       <button id="bSnap" title="지금 버전 보관">버전 저장</button>
@@ -179,26 +205,29 @@
         <input class="t" id="title" placeholder="제목">
         <div class="topic" id="topic"><span class="tg">글감</span><span class="tx" id="tTx" title="눌러서 제목으로 쓰기"></span><button id="tNext" title="다른 글감">다시 뽑기</button></div>
         <textarea id="body" placeholder="쓰기 시작하세요." spellcheck="false"></textarea>
+        <div class="note" id="note">글은 이 브라우저에만 저장돼요. <a id="nBak">백업 받기</a></div>
       </div>
     </div>
     <div class="status">
       <span id="sGoal"></span><span id="sStreak"></span><span id="sDots" title="최근 14일"></span>
       <span class="spacer"></span>
-      <span id="sChars">0자</span><span id="sNoSp"></span><span id="sWords"></span>
-      <span id="sSaved">저장됨</span>
+      <span id="sCheer"></span>
+      <span id="sMemo">이 메모 <span id="sChars">0자</span> <span class="sub">(공백 포함)</span> · <span id="sSaved">저장됨</span></span><span id="sNoSp"></span><span id="sWords"></span>
     </div>
   </div>
   <div id="scrim"></div>
 </div>
 <div id="revise">
-  <div style="display:flex;justify-content:space-between"><b>고치기 10분</b><a href="#" id="rClose" style="color:var(--muted)">닫기</a></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>고치기 10분</b><a href="#" id="rClose">닫기</a></div>
   <div class="tm" id="rTime">10:00</div>
-  <ol>
+  <div class="ctl"><button id="rPause">일시정지</button><button id="rReset">리셋</button></div>
+  <ol id="rList">
     <li>첫 문장에 핵심이 있나?</li>
     <li>한 문장에 하나만 말하나?</li>
     <li>빼도 뜻이 같은 말이 있나? (사실, 매우, ~라고 할 수 있다)</li>
     <li>추상적인 말을 구체적으로 바꿀 수 있나?</li>
   </ol>
+  <div class="rsum" id="rSum"></div>
 </div>
 <div id="cover">
   <div class="cbar">주간 업무 현황.xlsx — 시트1</div>
@@ -206,7 +235,18 @@
 </div>
 <script>
 const KEY="thousand.v1", $=id=>document.getElementById(id);
-let st=JSON.parse(localStorage.getItem(KEY)||"null")||{docs:[],cur:null,fs:"16",goal:"0"};
+// 저장 키(thousand.v1)와 기존 필드는 그대로 둔다. 새 필드(rev, cheer)만 없으면 채운다.
+function migrate(s){
+  if(!s||typeof s!=="object")s={};
+  if(!Array.isArray(s.docs))s.docs=[];
+  s.docs=s.docs.filter(d=>d&&typeof d==="object").map((d,i)=>({...d,id:d.id||("d"+Date.now()+"_"+i),title:typeof d.title==="string"?d.title:String(d.title??""),body:typeof d.body==="string"?d.body:String(d.body??""),updated:+d.updated||Date.now()}));
+  if(s.cur&&!s.docs.some(d=>d.id===s.cur))s.cur=s.docs[0]?.id||null;
+  if(!s.fs)s.fs="16";
+  for(const k of ["days","base","rt","cheer"])if(!s[k]||typeof s[k]!=="object"||Array.isArray(s[k]))s[k]={};
+  if(!s.rev||typeof s.rev!=="object")s.rev=null;
+  s.v=2;return s}
+let st;try{st=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){st=null;try{localStorage.setItem(KEY+".broken."+Date.now(),localStorage.getItem(KEY))}catch(__){}}
+st=migrate(st);
 const now=()=>Date.now(), fmt=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
 function save(){localStorage.setItem(KEY,JSON.stringify(st));$("sSaved").textContent="저장됨"}
 function cur(){return st.docs.find(d=>d.id===st.cur)}
@@ -224,6 +264,7 @@ function renderList(){
 function stats(){
   const b=$("body").value;
   $("sChars").textContent=b.length.toLocaleString()+"자";
+  $("sChars").title="공백·줄바꿈 포함";
   $("sNoSp").textContent="공백 제외 "+b.replace(/\s/g,"").length.toLocaleString()+"자";
   $("sWords").textContent=(b.trim()?b.trim().split(/\s+/).length:0).toLocaleString()+"단어";
   daily();
@@ -235,10 +276,11 @@ function track(d){const k=dkey(now());if(!st.base[k])st.base={[k]:{}};const B=st
   if(!(d.id in B))B[d.id]=d._prev??d.body.length;
   st.days[k]=Object.entries(B).reduce((s,[id,b])=>{const x=st.docs.find(z=>z.id===id);return s+(x?Math.max(0,x.body.length-b):0)},0)}
 function daily(){const k=dkey(now()),v=st.days[k]||0,p=Math.min(100,Math.round(v/GOAL*100));
-  $("sGoal").innerHTML=`<span class="bar${v>=GOAL?" done":""}"><i style="width:${p}%"></i></span> ${v.toLocaleString()} / ${GOAL.toLocaleString()}`;
+  $("sGoal").innerHTML=`오늘 <span class="bar${v>=GOAL?" done":""}"><i style="width:${p}%"></i></span> ${v.toLocaleString()} / ${GOAL.toLocaleString()}자`;
   let s=0,t=new Date();if(!((st.days[k]||0)>=GOAL))t.setDate(t.getDate()-1);
   while((st.days[dkey(t)]||0)>=GOAL){s++;t.setDate(t.getDate()-1)}
-  $("sStreak").textContent=`연속 ${s}일`;
+  $("sStreak").innerHTML=`연속 ${s}일 <span class="sub">· 하루 1,000자 달성 시 +1</span>`;
+  cheer(k,v);
   let h="";for(let i=13;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const n=st.days[dkey(x)]||0;h+=`<i class="${n>=GOAL?"ok":n>0?"p":""}" title="${dkey(x)} · ${n}자"></i>`}
   $("sDots").innerHTML=h;routine()}
 // ── 루틴 ──
@@ -246,34 +288,63 @@ st.rt=st.rt||{};
 const weekKey=t=>{const d=new Date(t);const ws=+(st.weekStart??1);const day=(d.getDay()-ws+7)%7;d.setDate(d.getDate()-day);return "W"+dkey(d)};
 function routine(){const k=dkey(now()),r=st.rt[k]||{},wk=weekKey(now()),done1=(st.days[k]||0)>=GOAL,done2=!!r.revise,done3=!!st.rt[wk];
   const isSun=(new Date().getDay()+1)%7===+(st.weekStart??1);
-  const row=(ok,txt,btn)=>`<div class="r${ok?" ok":""}"><span class="c">${ok?"✓":""}</span>${txt}${btn&&!ok?btn:""}</div>`;
+  const row=(ok,txt,btn)=>`<div class="r${ok?" ok":""}"><span class="c">${ok?"✓":""}</span><span class="lb">${txt}</span>${btn&&!ok?btn:""}</div>`;
+  const rv=st.rev&&st.rev.date===k&&!st.rev.done?st.rev:null;
   $("routine").innerHTML=`<b>오늘</b>`+
     row(done1,"1000자 쓰기")+
-    row(done2,"고치기 10분",`<button id="rStart">시작</button>`)+
-    row(done3,`이번 주 한 편 다듬기${isSun&&!done3?" · 오늘 마감":""}`,`<button id="rWeek">완료</button>`)+
+    row(done2,"고치기 10분",`<button id="rStart">${rv?"이어서":"시작"}</button>`)+
+    row(done3,`이번 주 한 편 다듬기${isSun&&!done3?" <em>· 오늘 마감</em>":""}`,`<button id="rWeek">완료</button>`)+
     `<div class="tip">막히면 <a href="#" id="rFree">${free?"자유 쓰기 끄기":"자유 쓰기"}</a> — 지우지 말고 쏟아 쓰기</div>`;
   $("rStart")&&($("rStart").onclick=startRevise);
   $("rWeek")&&($("rWeek").onclick=()=>{if(!confirm("이번 주 한 편을 다 다듬었나요? 지금 버전도 함께 저장해요."))return;$("bSnap").click();st.rt[wk]=true;save();routine()});
   $("rFree").onclick=e=>{e.preventDefault();free=!free;$("app").classList.toggle("free",free);routine()}}
 let free=false,rTimer=null;
-function startRevise(){let left=600;$("revise").classList.add("on");clearInterval(rTimer);
-  const tick=()=>{$("rTime").textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;
-    if(left--<=0){clearInterval(rTimer);const k=dkey(now());st.rt[k]={...(st.rt[k]||{}),revise:true};save();routine();$("rTime").textContent="완료 ✓"}};
-  tick();rTimer=setInterval(tick,1000)}
+// 고치기 타이머: 상태를 st.rev에 저장 → 닫았다 열어도, 새로고침해도 이어짐
+// st.rev = {date, left(남은 초, 멈춘 때), endAt(돌아갈 때 끝나는 시각), running, checks[4], done}
+const REV=600;
+function revLeft(r){return Math.max(0,r.running?Math.ceil((r.endAt-now())/1000):r.left)}
+function revNew(){return {date:dkey(now()),left:REV,endAt:0,running:false,checks:[false,false,false,false],done:false}}
+function startRevise(){const k=dkey(now());if(!st.rev||st.rev.date!==k)st.rev=revNew();
+  const r=st.rev;if(!r.done&&!r.running&&r.left===REV){r.running=true;r.endAt=now()+r.left*1000}
+  openRevise()}
+function openRevise(){$("revise").classList.add("on");document.body.classList.add("rev-on");st.rev.open=true;save();revTick();clearInterval(rTimer);rTimer=setInterval(revTick,500)}
+function revTick(){const r=st.rev;if(!r)return;let left=revLeft(r);
+  if(r.running&&left<=0){r.running=false;r.left=0;r.done=true;const k=r.date;st.rt[k]={...(st.rt[k]||{}),revise:true};save();routine()}
+  const t=$("rTime");
+  if(r.done){t.textContent="완료";t.classList.add("done");$("rPause").style.display="none"}
+  else{t.classList.remove("done");t.textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;$("rPause").style.display="";$("rPause").textContent=r.running?"일시정지":(left===REV?"시작":"재개")}
+  revChecks()}
+function revChecks(){const r=st.rev;if(!r)return;const n=r.checks.filter(Boolean).length;
+  [...$("rList").children].forEach((li,i)=>li.classList.toggle("ok",!!r.checks[i]));
+  const s=$("rSum");s.classList.toggle("all",n===4);
+  s.textContent=n===4?"✓ 고치기 완료":r.done?`시간 끝 · 체크 ${n}/4 — 남은 항목을 확인해 보세요`:`체크 ${n}/4`}
+$("rPause").onclick=()=>{const r=st.rev;if(!r||r.done)return;
+  if(r.running){r.left=revLeft(r);r.running=false}else{r.running=true;r.endAt=now()+r.left*1000}save();revTick();routine()};
+$("rReset").onclick=()=>{if(!st.rev)return;st.rev={...revNew(),open:true};save();revTick();routine()};
+$("rList").onclick=e=>{const li=e.target.closest("li");if(!li||!st.rev)return;const i=[...$("rList").children].indexOf(li);st.rev.checks[i]=!st.rev.checks[i];save();revChecks()};
+// 응원 문구: 250·500·750·1000자를 넘을 때 하루 한 번씩, 상태바에 잠깐
+const CHEERS={250:"250자 넘었어요. 좋은 출발이에요",500:"절반 왔어요",750:"750자, 거의 다 왔어요",1000:"오늘 1,000자 달성!"};let cheerReady=false;
+function cheer(k,v){const c=st.cheer[k]||(st.cheer={[k]:[]})[k];const hit=[250,500,750,1000].filter(x=>v>=x&&!c.includes(x));if(!hit.length)return;
+  c.push(...hit);if(!cheerReady)return;const el=$("sCheer");el.textContent=CHEERS[hit[hit.length-1]];el.classList.add("on");clearTimeout(cheer.t);cheer.t=setTimeout(()=>el.classList.remove("on"),3500)}
 // ── 글감 뽑기 (오프라인 목록, AI 아님) ──
 const TOPICS={"일상": ["오늘 가장 오래 머문 장소", "요즘 자주 먹는 음식과 그 이유", "최근에 산 물건 중 가장 만족스러운 것", "오늘 들은 말 중 마음에 남은 한마디", "출근길이나 등굣길에서 늘 보는 풍경", "요즘 내 하루에서 가장 조용한 시간", "이번 주에 미뤄 둔 일 하나", "내 방에서 가장 오래된 물건", "최근에 웃었던 순간", "오늘 날씨가 내 기분에 준 영향", "오늘 가장 먼저 떠올랐던 생각", "최근에 괜히 사서 후회한 물건", "내가 자주 가는 카페나 식당만의 매력", "요즘 내 휴대폰에서 가장 오래 켜 두는 앱", "오늘 하루 중 시간을 되돌리고 싶은 10분", "잠이 안 올 때 머릿속을 맴도는 생각", "내 가방이나 책상 위에 꼭 있어야 하는 물건", "주말과 평일이 가장 크게 다르게 느껴지는 순간", "요즘 내 에너지를 가장 빨리 닳게 만드는 것", "아무 계획 없이 쉬고 싶은 날의 이상적인 하루", "최근에 우연히 발견해서 기분 좋았던 장소", "오늘 나에게 가장 잘해 준 작은 선택 하나"], "기억": ["처음으로 혼자 해낸 일", "어릴 때 가장 좋아했던 놀이", "잊지 못하는 선생님", "처음 받은 월급(또는 용돈)으로 한 일", "다시 가 보고 싶은 장소", "후회했지만 덕분에 배운 일", "오래 연락하지 않은 친구에게 하고 싶은 말", "내 인생의 노래 한 곡", "가장 길게 느껴졌던 하루", "어릴 때 꿈과 지금의 나", "내 인생에서 가장 용기를 냈던 순간", "어릴 때 유난히 무서워했던 것", "처음 혼자 떠났던 여행이나 외출의 기억", "지금 생각하면 웃음이 나는 흑역사 하나", "누군가의 한마디가 오래도록 남았던 날", "내 인생을 바꾼 책·영화·영상 하나", "가장 열심히 무언가에 빠져 있던 시절", "처음 내 힘으로 무언가를 완성했을 때의 기분", "잃어버려서 아직도 아까운 물건", "예상치 못한 행운이 찾아왔던 하루", "예전에는 중요했는데 지금은 아무렇지 않은 일"], "생각": ["요즘 내가 자주 하는 걱정", "내가 생각하는 '좋은 어른'", "돈으로 살 수 없지만 갖고 싶은 것", "10년 뒤의 나에게 묻고 싶은 질문", "내가 끝까지 지키고 싶은 습관", "최근에 생각이 바뀐 일", "나는 언제 가장 나답다고 느끼나", "실패를 대하는 나만의 방식", "하지 않기로 결심한 것", "내가 좋아하는 사람들의 공통점", "내가 생각하는 '잘 산다'의 기준", "AI가 모든 글을 대신 써 준다면, 내가 직접 글을 쓰는 이유", "남들은 다 좋다고 하는데 나는 별로인 것", "최근에 '이건 내가 틀렸다'고 인정한 일", "불안할 때 나를 다시 제자리로 데려오는 문장", "내가 쉽게 화가 나거나 예민해지는 지점", "시간과 돈이 충분해도 굳이 하고 싶은 일", "완벽주의가 나를 도운 적과 방해한 적", "내가 가장 부러워하는 사람의 태도", "5년 전의 나에게 지금 해 주고 싶은 조언", "요즘 내가 스스로에게 자주 거는 변명", "끝까지 포기하고 싶지 않은 나만의 기준 하나"], "관계": ["고마웠지만 말하지 못한 사람", "나와 가장 다른 친구", "가족에게 배운 것 하나", "요즘 가장 자주 연락하는 사람", "누군가에게 들은 최고의 조언", "서운했던 일을 어떻게 풀었나", "내가 먼저 사과했던 기억", "함께 있으면 편한 사람의 특징", "처음 만난 사람과 친해지는 나만의 방법", "혼자 있는 시간과 함께하는 시간의 균형", "말하지 않아도 내 마음을 알아줬던 순간", "거절하기 어려웠지만 거절해서 다행이었던 일", "누군가에게 먼저 다가갔다가 좋았던 기억", "관계가 멀어지면서 자연스럽게 배운 것", "칭찬을 들었을 때 내가 반응하는 방식", "오해가 생겼을 때 내가 먼저 취하는 태도", "나에게 좋은 자극을 주는 사람의 특징", "가장 편안하게 침묵을 나눌 수 있는 사람", "누군가에게 꼭 한 번 물어보고 싶었던 질문", "내가 관계에서 쉽게 지치는 순간", "가까운 사람일수록 더 조심하게 되는 말"], "일·배움": ["요즘 일하면서 배운 것", "내가 잘한다고 칭찬받은 일", "다시 배우고 싶은 것", "일이 잘 풀리는 날의 공통점", "가장 어려웠던 결정", "내가 일하는 이유", "오늘 한 일 중 남에게 설명하고 싶은 것", "좋은 동료란 어떤 사람일까", "내 시간을 가장 많이 쓰는 일", "최근에 새로 알게 된 사실", "일하면서 가장 보람을 느꼈던 작은 순간", "처음엔 막막했지만 결국 해냈던 과제", "내 실수를 통해 얻은 가장 확실한 교훈", "집중이 가장 잘 되는 나만의 환경과 조건", "누군가에게 설명하다가 오히려 내가 더 이해한 것", "일할 때 내가 가장 신경 쓰는 디테일 하나", "반복되는 지루한 일을 버티는 나만의 방법", "앞으로 1년 안에 꼭 길러 보고 싶은 능력", "'이건 내가 생각보다 잘하는구나' 싶었던 일", "좋은 피드백과 기분만 상하는 지적의 차이", "내가 일을 미루는 진짜 이유", "지금 하는 일에서 10년 뒤에도 남을 것 같은 역량"], "사회·이슈": ["AI가 대신해 줬으면 하는 일과 절대 맡기기 싫은 일", "요즘 뉴스에서 가장 마음이 쓰인 일", "스마트폰 없이 하루를 보낸다면", "내가 사는 동네에 있었으면 하는 공간", "10년 뒤 사라질 것 같은 풍경", "세대 차이를 느낀 순간", "환경을 위해 내가 실제로 하는 일", "SNS에 올리지 않은 오늘의 장면", "내가 바꾸고 싶은 규칙 하나", "혼자 사는 삶과 함께 사는 삶", "요즘 뉴스나 SNS에서 가장 피로하게 느껴지는 논쟁", "알고리즘 추천이 내 취향을 바꿨다고 느낀 순간", "온라인 댓글 문화를 보며 드는 생각", "기술이 편해질수록 오히려 잃어버리는 것", "요즘 사람들이 가장 많이 불안해하는 이유", "돈과 시간 중 지금 사회가 더 과소평가하는 것", "내가 살아가는 도시에 더 많아졌으면 하는 풍경", "가짜 정보나 과장된 콘텐츠를 구별하는 나만의 기준", "'효율'만 따지다가 놓치기 쉬운 가치", "요즘 유행 중에서 오래 남을 것과 금방 사라질 것", "일과 삶의 균형에 대한 나만의 현실적인 기준", "다음 세대에게 꼭 남겨 주고 싶은 문화 하나"], "감각": ["오늘 들은 소리 세 가지", "기억에 남는 냄새", "손으로 만졌을 때 좋은 물건", "지금 창밖에 보이는 것", "가장 좋아하는 계절의 하루", "비 오는 날 하고 싶은 일", "밤에 떠오르는 생각", "처음 맛본 음식의 기억", "좋아하는 색과 그 이유", "잠들기 전 마지막으로 보는 것", "오늘 마신 음료나 물의 온도·맛", "지쳤을 때 나를 금방 환기시켜 주는 냄새나 소리", "손끝에 닿는 촉감이 유독 좋은 물건", "하루 중 빛이 가장 예쁘게 들어오는 시간", "길에서 우연히 마주친 인상적인 색깔 조합", "계절이 바뀌고 있다는 걸 처음 알아차리는 신호", "마음을 가라앉혀 주는 나만의 배경 소음", "지금 내 몸에서 가장 긴장해 있는 부위", "밥 먹을 때 가장 먼저 눈에 들어오는 것", "하루를 마치고 불을 껐을 때 들리는 소리"]}, ALL=Object.entries(TOPICS).flatMap(([c,a])=>a.map(t=>[c,t]));
 function dayPick(){const k=dkey(now());let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return ALL[h%ALL.length]}
 function showTopic(){const d=cur();if(!d)return;if(!d.topic)d.topic=d.date?dayPick():nextTopic();
+  const used=$("title").value.trim()===d.topic[1];
+  $("topic").querySelector(".tg").textContent=used?"글감을 제목으로 썼어요":"글감";
+  $("tTx").style.display=used?"none":"";
   $("tTx").textContent=`${d.topic[1]} · ${d.topic[0]}`}
 function nextTopic(){let bag=(st.bag||[]).filter(i=>i<ALL.length);if(!bag.length){bag=ALL.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}const i=bag.pop();st.bag=bag;return ALL[i]}
 $("tNext").onclick=()=>{const d=cur();if(!d)return;let x=nextTopic();if(d.topic&&x[1]===d.topic[1])x=nextTopic();d.topic=x;save();showTopic()};
-$("tTx").onclick=()=>{const d=cur();if(!d)return;const t=$("title");if(!t.value||t.value===d.date||confirm("글감을 제목으로 쓸까요?")){t.value=d.topic[1];edit();$("body").focus()}};
+const isDateTitle=(v,d)=>v===d.date||/^\d{4}-\d{2}-\d{2}$/.test(v);
+$("tTx").onclick=()=>{const d=cur();if(!d)return;const t=$("title"),v=t.value.trim();
+  if(!v||isDateTitle(v,d)||confirm(`제목을 글감으로 바꿀까요?\n\n지금 제목: ${v}\n글감: ${d.topic[1]}`)){t.value=d.topic[1];edit();showTopic();$("body").focus()}};
 function openToday(){const k=dkey(now());let d=st.docs.find(x=>x.date===k)||st.docs.find(x=>!x.date&&x.title===k);
   if(d)d.date=k;
   if(!d){d={id:"d"+now(),date:k,title:k,body:"",updated:now()};st.docs.unshift(d)}st.cur=d.id;save();render();$("body").focus()}
 let timer;function edit(){const d=cur();if(!d)return;d._prev=d.body.length;d.title=$("title").value;d.body=$("body").value;d.updated=now();track(d);delete d._prev;
   stats();$("sSaved").textContent="저장 중…";clearTimeout(timer);timer=setTimeout(()=>{save();renderList()},800)}
-$("title").oninput=edit;$("body").oninput=edit;
+$("title").oninput=()=>{edit();showTopic()};$("body").oninput=edit;
 // 붙여넣기 막기 (기본 켜짐) — 내 손으로 쓴 글만
 if(st.noPaste===undefined)st.noPaste=true;$("noPaste").checked=st.noPaste;
 $("noPaste").onchange=e=>{st.noPaste=e.target.checked;save()};
@@ -304,7 +375,7 @@ $("snaps").onchange=e=>{const d=cur(),i=e.target.value;if(i==="")return;const x=
 $("ws").value=String(st.weekStart??1);$("ws").onchange=e=>{st.weekStart=+e.target.value;save();routine()};
 $("bBak").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(st)],{type:"application/json"}));a.download=`1000-backup-${dkey(now())}.json`;a.click()};
 $("bRes").onclick=()=>$("resFile").click();
-$("resFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.docs))throw 0;if(!confirm("백업으로 덮어쓸까요? 지금 내용은 사라져요."))return;st=x;save();location.reload()}catch(_){alert("백업 파일을 읽지 못했어요.")}};
+$("resFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.docs))throw 0;if(!confirm("백업으로 덮어쓸까요? 지금 내용은 사라져요."))return;st=migrate(x);save();location.reload()}catch(_){alert("백업 파일을 읽지 못했어요.")}};
 $("bTxt").onclick=()=>dl("txt");$("bMd").onclick=()=>dl("md");
 $("fs").value=st.fs;document.documentElement.style.setProperty("--fs",st.fs+"px");
 $("fs").onchange=e=>{st.fs=e.target.value;document.documentElement.style.setProperty("--fs",st.fs+"px");save()};
@@ -322,10 +393,13 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("click",e=>{document.querySelectorAll(".menu[open]").forEach(m=>{if(!m.contains(e.target))m.open=false})});
 document.querySelectorAll(".menu .drop button").forEach(b=>b.addEventListener("click",()=>b.closest("details").open=false));
-$("rClose").onclick=e=>{e.preventDefault();$("revise").classList.remove("on");clearInterval(rTimer)};
+$("rClose").onclick=e=>{e.preventDefault();$("revise").classList.remove("on");document.body.classList.remove("rev-on");if(st.rev){st.rev.open=false;save()}};
+if(st.rev&&st.rev.date===dkey(now())){if(st.rev.open)openRevise();else if(st.rev.running){revTick();rTimer=setInterval(revTick,500)}}
+$("nBak").onclick=()=>$("bBak").click();
 $("cover").onclick=()=>document.body.classList.remove("covered");
 const first=!st.welcomed;if(first){st.welcomed=true;st.docs.push({id:"welcome",title:"1000에 오신 걸 환영해요",updated:now(),body:"AI 없이, 내 생각으로, 매일 조금씩.\n\n· 하루 1000자만 써요. 잘 쓰려 하지 않아도 괜찮아요.\n· 다 쓰면 '고치기 10분'으로 다시 읽어요.\n· 뭘 쓸지 모르겠으면 제목 아래 '글감'을 눌러요. '다시 뽑기'로 바꿀 수 있어요.\n· 막히면 '자유 쓰기' — 지우지 말고 쏟아 써요.\n· 붙여넣기는 막혀 있어요. 내 손으로 쓴 글만 남겨요.\n· Esc를 누르면 업무 화면으로 바뀌어요.\n\n글은 이 브라우저에만 저장돼요. 가끔 ··· → 전체 백업을 눌러 주세요."})}
 openToday();if(first){st.cur="welcome";save();render()}
+cheerReady=true;
 if(window.visualViewport&&matchMedia("(max-width:720px),(pointer:coarse)").matches){const fit=()=>{$("app").style.height=visualViewport.height+"px";window.scrollTo(0,0)};visualViewport.addEventListener("resize",fit);fit()}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
 </script>
