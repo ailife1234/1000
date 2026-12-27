@@ -102,6 +102,7 @@
     .app{grid-template-columns:minmax(0,1fr)}
     .work{grid-template-rows:auto 1fr auto;min-width:0}
     #bSnap{display:none}
+    .kb{display:none}
     #bSnap2{display:block !important}
     .page{min-width:0}
     .menubar{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:2px}
@@ -144,7 +145,8 @@
         <label>이전 버전 <select id="snaps"><option value="">선택</option></select></label>
         <label>글자 크기 <select id="fs"><option>14</option><option>15</option><option selected>16</option><option>17</option><option>18</option></select></label>
         <label>붙여넣기 막기 <input type="checkbox" id="noPaste"></label>
-        <button id="bFocus">집중 모드 (Ctrl+Shift+F)</button>
+        <button id="bFocus">집중 모드<span class="kb"> (Ctrl+Shift+F)</span></button>
+        <button id="bCover">업무 화면으로 가리기<span class="kb"> (Esc)</span></button>
         <hr>
         <button id="bOpen">불러오기 (.txt .md)</button>
         <label>주 시작 요일 <select id="ws"><option value="1">월</option><option value="3">수</option><option value="0">일</option></select></label>
@@ -282,7 +284,7 @@ $("resFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const
 $("bTxt").onclick=()=>dl("txt");$("bMd").onclick=()=>dl("md");
 $("fs").value=st.fs;document.documentElement.style.setProperty("--fs",st.fs+"px");
 $("fs").onchange=e=>{st.fs=e.target.value;document.documentElement.style.setProperty("--fs",st.fs+"px");save()};
-$("bToday").onclick=openToday;$("bSnap2").onclick=()=>$("bSnap").click();
+$("bToday").onclick=openToday;$("bCover").onclick=()=>document.body.classList.add("covered");$("bSnap2").onclick=()=>$("bSnap").click();
 $("bFocus").onclick=()=>$("app").classList.toggle("focus");
 // 가리기 화면 (업무용 표)
 (function(){const rows=[["구분","항목","담당","진행","비고"],["운영","주간 회의 자료","팀","진행 중","수요일"],["운영","월간 비용 정리","팀","완료",""],["기획","신규 프로젝트 검토","팀","검토",""],["관리","재고 점검","팀","예정","월말"],["보고","주간 보고서","팀","작성 중",""]];
