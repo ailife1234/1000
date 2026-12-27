@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#fbfbfa">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root{
     --bg:#fbfbfa; --side:#f4f3f0; --line:#e6e4df; --text:#1d1d1b; --muted:#9a978f; --soft:#c9c6bf;
@@ -81,7 +82,16 @@
   #cover th{background:#f2f2f2;font-weight:600}
   #cover .cbar{padding:6px 10px;border-bottom:1px solid #d9d9d9;background:#f8f8f8;color:#555}
   body.covered #cover{display:block}
-  @media (max-width:720px){.app{grid-template-columns:1fr}.side{display:none}.editor-wrap{padding:20px}}
+  #bMenu{display:none;margin-right:auto}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.18);z-index:7}
+  @media (max-width:720px){
+    .app{grid-template-columns:1fr}
+    .side{display:none}
+    .app.side-open .side{display:flex;position:fixed;inset:0 auto 0 0;width:248px;z-index:8;box-shadow:6px 0 24px rgba(0,0,0,.08)}
+    .app.side-open #scrim{display:block}
+    #bMenu{display:inline-block}
+    .editor-wrap{padding:20px}
+  }
 </style>
 </head>
 <body>
@@ -94,6 +104,7 @@
   </aside>
   <div class="work">
     <div class="menubar">
+      <button id="bMenu" title="목록 열기">목록</button>
       <button id="bToday" title="오늘 날짜 메모">오늘</button>
       <button id="bNew" title="새 메모 (Alt+N)">새 메모</button>
       <button id="bSnap" title="지금 버전 보관">버전 저장</button>
@@ -128,6 +139,7 @@
       <span id="sSaved">저장됨</span>
     </div>
   </div>
+  <div id="scrim"></div>
 </div>
 <div id="revise">
   <div style="display:flex;justify-content:space-between"><b>고치기 10분</b><a href="#" id="rClose" style="color:var(--muted)">닫기</a></div>
@@ -145,7 +157,7 @@
 </div>
 <script>
 const KEY="thousand.v1", $=id=>document.getElementById(id);
-let st=JSON.parse(localStorage.getItem(KEY)||"null")||{docs:[],cur:null,fs:"15",goal:"0"};
+let st=JSON.parse(localStorage.getItem(KEY)||"null")||{docs:[],cur:null,fs:"16",goal:"0"};
 const now=()=>Date.now(), fmt=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
 function save(){localStorage.setItem(KEY,JSON.stringify(st));$("sSaved").textContent="저장됨"}
 function cur(){return st.docs.find(d=>d.id===st.cur)}
@@ -158,7 +170,7 @@ function renderList(){
     const el=document.createElement("div");el.className="item"+(d.id===st.cur?" on":"");
     el.innerHTML=`<div class="n"></div><div class="d">${fmt(d.updated)} · ${d.body.length}자</div>`;
     el.querySelector(".n").textContent=d.title||"새 메모";
-    el.onclick=()=>{st.cur=d.id;save();render()};$("list").appendChild(el)});
+    el.onclick=()=>{st.cur=d.id;save();render();$("app").classList.remove("side-open")};$("list").appendChild(el)});
   $("cnt").textContent=st.docs.length+"개"}
 function stats(){
   const b=$("body").value;
@@ -212,7 +224,9 @@ function blockMsg(){const s=$("sSaved"),o=s.textContent;s.textContent="붙여넣
   setTimeout(()=>{s.textContent=o;s.style.color=""},2200)}
 ["paste","drop"].forEach(ev=>$("body").addEventListener(ev,e=>{if(st.noPaste){e.preventDefault();blockMsg()}}));
 $("body").addEventListener("keydown",e=>{if(free&&(e.key==="Backspace"||e.key==="Delete")){e.preventDefault();return}if(e.key==="Tab"){e.preventDefault();document.execCommand("insertText",false,"    ")}});
-$("q").oninput=render;$("bNew").onclick=newDoc;
+$("q").oninput=renderList;$("bNew").onclick=()=>{newDoc();$("app").classList.remove("side-open")};
+$("bMenu").onclick=()=>$("app").classList.toggle("side-open");
+$("scrim").onclick=()=>$("app").classList.remove("side-open");
 $("bDel").onclick=()=>{const d=cur();if(!d)return;if(!confirm(`'${d.title||"새 메모"}' 문서를 삭제할까요?`))return;
   st.docs=st.docs.filter(x=>x.id!==d.id);st.cur=st.docs[0]?.id||null;if(!st.cur)newDoc();else{save();render()}};
 function dl(ext){const d=cur();if(!d)return;const name=(d.title||"새 메모").replace(/[\\/:*?"<>|]/g,"_");
