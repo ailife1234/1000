@@ -56,6 +56,12 @@
   .menu hr{border:none;border-top:1px solid var(--line);margin:5px 4px}
   .editor-wrap{overflow:auto;display:flex;justify-content:center;padding:28px 32px 40px}
   .page{width:100%;max-width:660px;display:flex;flex-direction:column}
+  .topic{display:flex;align-items:baseline;gap:10px;color:var(--muted);font-size:12.5px;margin:-6px 0 18px;min-height:18px}
+  .topic .tg{font-size:11px;letter-spacing:.04em}
+  .topic .tx{color:#55534d;cursor:pointer}
+  .topic .tx:hover{color:var(--text)}
+  .topic button{border:none;background:none;color:var(--muted);cursor:pointer;padding:0;font-size:12px}
+  .topic button:hover{color:var(--accent)}
   .page input.t{border:none;outline:none;font-size:24px;font-weight:600;letter-spacing:-.01em;padding:0;margin-bottom:18px;background:none}
   .page input.t::placeholder,.page textarea::placeholder{color:var(--soft)}
   .page textarea{flex:1;border:none;outline:none;resize:none;font-size:var(--fs,16px);line-height:1.8;min-height:60vh;background:transparent}
@@ -164,6 +170,7 @@
     <div class="editor-wrap">
       <div class="page">
         <input class="t" id="title" placeholder="제목">
+        <div class="topic" id="topic"><span class="tg">글감</span><span class="tx" id="tTx" title="눌러서 제목으로 쓰기"></span><button id="tNext" title="다른 글감">다시 뽑기</button></div>
         <textarea id="body" placeholder="쓰기 시작하세요." spellcheck="false"></textarea>
       </div>
     </div>
@@ -197,7 +204,7 @@ const now=()=>Date.now(), fmt=t=>{const d=new Date(t);return `${d.getMonth()+1}/
 function save(){localStorage.setItem(KEY,JSON.stringify(st));$("sSaved").textContent="저장됨"}
 function cur(){return st.docs.find(d=>d.id===st.cur)}
 function newDoc(){const d={id:"d"+now(),title:"",body:"",updated:now()};st.docs.unshift(d);st.cur=d.id;save();render();$("title").focus()}
-function render(){renderList();const d=cur();$("title").value=d?d.title:"";$("body").value=d?d.body:"";stats();snapList()}
+function render(){renderList();const d=cur();$("title").value=d?d.title:"";$("body").value=d?d.body:"";stats();snapList();showTopic()}
 function renderList(){
   const q=$("q").value.trim().toLowerCase();
   $("list").innerHTML="";
@@ -246,6 +253,13 @@ function startRevise(){let left=600;$("revise").classList.add("on");clearInterva
   const tick=()=>{$("rTime").textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;
     if(left--<=0){clearInterval(rTimer);const k=dkey(now());st.rt[k]={...(st.rt[k]||{}),revise:true};save();routine();$("rTime").textContent="완료 ✓"}};
   tick();rTimer=setInterval(tick,1000)}
+// ── 글감 뽑기 (오프라인 목록, AI 아님) ──
+const TOPICS={"일상": ["오늘 가장 오래 머문 장소", "요즘 자주 먹는 음식과 그 이유", "최근에 산 물건 중 가장 만족스러운 것", "오늘 들은 말 중 마음에 남은 한마디", "출근길이나 등굣길에서 늘 보는 풍경", "요즘 내 하루에서 가장 조용한 시간", "이번 주에 미뤄 둔 일 하나", "내 방에서 가장 오래된 물건", "최근에 웃었던 순간", "오늘 날씨가 내 기분에 준 영향"], "기억": ["처음으로 혼자 해낸 일", "어릴 때 가장 좋아했던 놀이", "잊지 못하는 선생님", "처음 받은 월급(또는 용돈)으로 한 일", "다시 가 보고 싶은 장소", "후회했지만 덕분에 배운 일", "오래 연락하지 않은 친구에게 하고 싶은 말", "내 인생의 노래 한 곡", "가장 길게 느껴졌던 하루", "어릴 때 꿈과 지금의 나"], "생각": ["요즘 내가 자주 하는 걱정", "내가 생각하는 '좋은 어른'", "돈으로 살 수 없지만 갖고 싶은 것", "10년 뒤의 나에게 묻고 싶은 질문", "내가 끝까지 지키고 싶은 습관", "최근에 생각이 바뀐 일", "나는 언제 가장 나답다고 느끼나", "실패를 대하는 나만의 방식", "하지 않기로 결심한 것", "내가 좋아하는 사람들의 공통점"], "관계": ["고마웠지만 말하지 못한 사람", "나와 가장 다른 친구", "가족에게 배운 것 하나", "요즘 가장 자주 연락하는 사람", "누군가에게 들은 최고의 조언", "서운했던 일을 어떻게 풀었나", "내가 먼저 사과했던 기억", "함께 있으면 편한 사람의 특징", "처음 만난 사람과 친해지는 나만의 방법", "혼자 있는 시간과 함께하는 시간의 균형"], "일·배움": ["요즘 일하면서 배운 것", "내가 잘한다고 칭찬받은 일", "다시 배우고 싶은 것", "일이 잘 풀리는 날의 공통점", "가장 어려웠던 결정", "내가 일하는 이유", "오늘 한 일 중 남에게 설명하고 싶은 것", "좋은 동료란 어떤 사람일까", "내 시간을 가장 많이 쓰는 일", "최근에 새로 알게 된 사실"], "사회·이슈": ["AI가 대신해 줬으면 하는 일과 절대 맡기기 싫은 일", "요즘 뉴스에서 가장 마음이 쓰인 일", "스마트폰 없이 하루를 보낸다면", "내가 사는 동네에 있었으면 하는 공간", "10년 뒤 사라질 것 같은 풍경", "세대 차이를 느낀 순간", "환경을 위해 내가 실제로 하는 일", "SNS에 올리지 않은 오늘의 장면", "내가 바꾸고 싶은 규칙 하나", "혼자 사는 삶과 함께 사는 삶"], "감각": ["오늘 들은 소리 세 가지", "기억에 남는 냄새", "손으로 만졌을 때 좋은 물건", "지금 창밖에 보이는 것", "가장 좋아하는 계절의 하루", "비 오는 날 하고 싶은 일", "밤에 떠오르는 생각", "처음 맛본 음식의 기억", "좋아하는 색과 그 이유", "잠들기 전 마지막으로 보는 것"]}, ALL=Object.entries(TOPICS).flatMap(([c,a])=>a.map(t=>[c,t]));
+function dayPick(){const k=dkey(now());let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return ALL[h%ALL.length]}
+function showTopic(){const d=cur();if(!d)return;if(!d.topic)d.topic=d.date?dayPick():ALL[Math.floor(Math.random()*ALL.length)];
+  $("tTx").textContent=`${d.topic[1]} · ${d.topic[0]}`}
+$("tNext").onclick=()=>{const d=cur();if(!d)return;let x;do{x=ALL[Math.floor(Math.random()*ALL.length)]}while(ALL.length>1&&d.topic&&x[1]===d.topic[1]);d.topic=x;save();showTopic()};
+$("tTx").onclick=()=>{const d=cur();if(!d)return;const t=$("title");if(!t.value||t.value===d.date||confirm("글감을 제목으로 쓸까요?")){t.value=d.topic[1];edit();$("body").focus()}};
 function openToday(){const k=dkey(now());let d=st.docs.find(x=>x.date===k)||st.docs.find(x=>!x.date&&x.title===k);
   if(d)d.date=k;
   if(!d){d={id:"d"+now(),date:k,title:k,body:"",updated:now()};st.docs.unshift(d)}st.cur=d.id;save();render();$("body").focus()}
@@ -302,7 +316,7 @@ document.addEventListener("click",e=>{document.querySelectorAll(".menu[open]").f
 document.querySelectorAll(".menu .drop button").forEach(b=>b.addEventListener("click",()=>b.closest("details").open=false));
 $("rClose").onclick=e=>{e.preventDefault();$("revise").classList.remove("on");clearInterval(rTimer)};
 $("cover").onclick=()=>document.body.classList.remove("covered");
-const first=!st.welcomed;if(first){st.welcomed=true;st.docs.push({id:"welcome",title:"1000에 오신 걸 환영해요",updated:now(),body:"AI 없이, 내 생각으로, 매일 조금씩.\n\n· 하루 1000자만 써요. 잘 쓰려 하지 않아도 괜찮아요.\n· 다 쓰면 '고치기 10분'으로 다시 읽어요.\n· 막히면 '자유 쓰기' — 지우지 말고 쏟아 써요.\n· 붙여넣기는 막혀 있어요. 내 손으로 쓴 글만 남겨요.\n· Esc를 누르면 업무 화면으로 바뀌어요.\n\n글은 이 브라우저에만 저장돼요. 가끔 ··· → 전체 백업을 눌러 주세요."})}
+const first=!st.welcomed;if(first){st.welcomed=true;st.docs.push({id:"welcome",title:"1000에 오신 걸 환영해요",updated:now(),body:"AI 없이, 내 생각으로, 매일 조금씩.\n\n· 하루 1000자만 써요. 잘 쓰려 하지 않아도 괜찮아요.\n· 다 쓰면 '고치기 10분'으로 다시 읽어요.\n· 뭘 쓸지 모르겠으면 제목 아래 '글감'을 눌러요. '다시 뽑기'로 바꿀 수 있어요.\n· 막히면 '자유 쓰기' — 지우지 말고 쏟아 써요.\n· 붙여넣기는 막혀 있어요. 내 손으로 쓴 글만 남겨요.\n· Esc를 누르면 업무 화면으로 바뀌어요.\n\n글은 이 브라우저에만 저장돼요. 가끔 ··· → 전체 백업을 눌러 주세요."})}
 openToday();if(first){st.cur="welcome";save();render()}
 if(window.visualViewport&&matchMedia("(max-width:720px),(pointer:coarse)").matches){const fit=()=>{$("app").style.height=visualViewport.height+"px";window.scrollTo(0,0)};visualViewport.addEventListener("resize",fit);fit()}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
