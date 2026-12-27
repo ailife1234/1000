@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>1000</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AI 없이, 내 생각으로, 매일 1000자.">
+<meta name="theme-color" content="#fbfbfa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#fbfbfa; --side:#f4f3f0; --line:#e6e4df; --text:#1d1d1b; --muted:#9a978f; --soft:#c9c6bf;
+    --accent:#e2611d; --sel:#e9e7e2;
+    --font:-apple-system,"SF Pro Text","Pretendard","Apple SD Gothic Neo","맑은 고딕","Malgun Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;-webkit-font-smoothing:antialiased}
+  button,select,input{font:inherit;color:inherit}
+  .app{display:grid;grid-template-columns:248px 1fr;height:100%}
+  /* 사이드바 */
+  .side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .routine{padding:22px 18px 14px}
+  .routine b{display:block;font-size:11px;font-weight:500;letter-spacing:.04em;color:var(--muted);margin-bottom:10px}
+  .routine .r{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:12.5px}
+  .routine .r.ok{color:var(--muted)}
+  .routine .r .c{width:7px;height:7px;border-radius:50%;border:1px solid var(--soft);flex:none}
+  .routine .r.ok .c{background:var(--accent);border-color:var(--accent)}
+  .routine .r .c{font-size:0}
+  .routine button{margin-left:auto;border:none;background:none;color:var(--muted);font-size:11.5px;cursor:pointer;padding:0}
+  .routine button:hover{color:var(--accent)}
+  .routine .tip{color:var(--muted);font-size:11.5px;margin-top:10px}
+  .routine .tip a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--soft)}
+  .side .head{display:flex;justify-content:space-between;padding:8px 18px 6px;font-size:11px;letter-spacing:.04em;color:var(--muted)}
+  .side input#q{margin:0 12px 8px;padding:6px 10px;border:none;border-radius:7px;background:#ebe9e4;outline:none}
+  .list{overflow:auto;flex:1;padding:0 8px 12px}
+  .item{padding:9px 10px;border-radius:7px;cursor:pointer;margin-bottom:1px}
+  .item:hover{background:#eeece8}
+  .item.on{background:var(--sel)}
+  .item .n{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .d{color:var(--muted);font-size:11.5px;margin-top:3px}
+  /* 편집 영역 */
+  .work{display:grid;grid-template-rows:44px 1fr 30px;min-height:0;background:#fff}
+  .menubar{display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 16px}
+  .menubar button,.menu summary{border:none;background:none;color:var(--muted);padding:5px 9px;border-radius:6px;cursor:pointer;font-size:12.5px;list-style:none}
+  .menubar button:hover,.menu summary:hover,.menu[open] summary{color:var(--text);background:#f3f2ef}
+  .menu{position:relative}.menu summary::-webkit-details-marker{display:none}
+  .menu .drop{position:absolute;right:0;top:32px;z-index:5;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.06);padding:6px;min-width:190px;display:flex;flex-direction:column}
+  .menu .drop button{text-align:left;color:var(--text);padding:7px 10px}
+  .menu .drop label{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;color:var(--text)}
+  .menu select{border:none;background:#f3f2ef;border-radius:5px;padding:2px 6px}
+  .menu hr{border:none;border-top:1px solid var(--line);margin:5px 4px}
+  .editor-wrap{overflow:auto;display:flex;justify-content:center;padding:28px 32px 40px}
+  .page{width:100%;max-width:660px;display:flex;flex-direction:column}
+  .page input.t{border:none;outline:none;font-size:24px;font-weight:600;letter-spacing:-.01em;padding:0;margin-bottom:18px;background:none}
+  .page input.t::placeholder,.page textarea::placeholder{color:var(--soft)}
+  .page textarea{flex:1;border:none;outline:none;resize:none;font-size:var(--fs,16px);line-height:1.8;min-height:60vh;background:transparent}
+  /* 상태바 */
+  .status{display:flex;gap:14px;align-items:center;padding:0 20px;color:var(--muted);font-size:11.5px}
+  .status .spacer{flex:1}
+  #sNoSp,#sWords{display:none}
+  .bar{width:72px;height:2px;background:var(--line);display:inline-block;vertical-align:middle;margin:0 6px}
+  .bar i{display:block;height:100%;background:var(--text);width:0}
+  .bar.done i{background:var(--accent)}
+  #sDots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--line);margin-left:3px;vertical-align:middle}
+  #sDots i.p{background:var(--soft)}#sDots i.ok{background:var(--accent)}
+  /* 고치기 타이머 */
+  #revise{display:none;position:fixed;right:24px;bottom:44px;width:270px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.07);padding:16px 18px;font-size:12.5px;z-index:6}
+  #revise.on{display:block}
+  #revise b{font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.04em}
+  #revise a{color:var(--muted);text-decoration:none;font-size:11.5px}
+  #revise .tm{font-size:30px;font-weight:300;letter-spacing:.02em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+  #revise ol{margin:0;padding-left:16px;line-height:1.75;color:#444}
+  .free textarea{background:#fffcf6 !important}
+  /* 집중 모드 */
+  .focus{grid-template-columns:1fr}.focus .side{display:none}
+  /* 가리기 화면 */
+  #cover{display:none;position:fixed;inset:0;background:#fff;z-index:9;font-size:12px;font-family:"맑은 고딕","Malgun Gothic",sans-serif}
+  #cover table{border-collapse:collapse;width:100%}
+  #cover th,#cover td{border:1px solid #d9d9d9;padding:4px 8px;text-align:left;white-space:nowrap}
+  #cover th{background:#f2f2f2;font-weight:600}
+  #cover .cbar{padding:6px 10px;border-bottom:1px solid #d9d9d9;background:#f8f8f8;color:#555}
+  body.covered #cover{display:block}
+  @media (max-width:720px){.app{grid-template-columns:1fr}.side{display:none}.editor-wrap{padding:20px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="routine" id="routine"></div>
+    <div class="head"><span>메모</span><span id="cnt"></span></div>
+    <input id="q" placeholder="검색">
+    <div class="list" id="list"></div>
+  </aside>
+  <div class="work">
+    <div class="menubar">
+      <button id="bToday" title="오늘 날짜 메모">오늘</button>
+      <button id="bNew" title="새 메모 (Ctrl+N)">새 메모</button>
+      <button id="bSnap" title="지금 버전 보관">버전 저장</button>
+      <details class="menu"><summary>···</summary><div class="drop">
+        <label>이전 버전 <select id="snaps"><option value="">선택</option></select></label>
+        <label>글자 크기 <select id="fs"><option>14</option><option>15</option><option selected>16</option><option>17</option><option>18</option></select></label>
+        <label>붙여넣기 막기 <input type="checkbox" id="noPaste"></label>
+        <button id="bFocus">집중 모드 (Ctrl+Shift+F)</button>
+        <hr>
+        <button id="bOpen">불러오기 (.txt .md)</button>
+        <label>주 시작 요일 <select id="ws"><option value="1">월</option><option value="3">수</option><option value="0">일</option></select></label>
+        <hr>
+        <button id="bTxt">TXT로 저장</button>
+        <button id="bMd">MD로 저장</button>
+        <button id="bBak">전체 백업 (.json)</button>
+        <button id="bRes">백업 복원</button>
+        <input type="file" id="resFile" accept=".json" hidden>
+        <hr><button id="bDel">메모 삭제</button>
+      </div></details>
+      <input type="file" id="file" accept=".txt,.md" hidden>
+    </div>
+    <div class="editor-wrap">
+      <div class="page">
+        <input class="t" id="title" placeholder="제목">
+        <textarea id="body" placeholder="쓰기 시작하세요." spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div class="status">
+      <span id="sGoal"></span><span id="sStreak"></span><span id="sDots" title="최근 14일"></span>
+      <span class="spacer"></span>
+      <span id="sChars">0자</span><span id="sNoSp"></span><span id="sWords"></span>
+      <span id="sSaved">저장됨</span>
+    </div>
+  </div>
+</div>
+<div id="revise">
+  <div style="display:flex;justify-content:space-between"><b>고치기 10분</b><a href="#" id="rClose" style="color:var(--muted)">닫기</a></div>
+  <div class="tm" id="rTime">10:00</div>
+  <ol>
+    <li>첫 문장에 핵심이 있나?</li>
+    <li>한 문장에 하나만 말하나?</li>
+    <li>빼도 뜻이 같은 말이 있나? (사실, 매우, ~라고 할 수 있다)</li>
+    <li>추상적인 말을 구체적으로 바꿀 수 있나?</li>
+  </ol>
+</div>
+<div id="cover">
+  <div class="cbar">주간 업무 현황.xlsx — 시트1</div>
+  <table id="ctab"></table>
+</div>
+<script>
+const KEY="thousand.v1", $=id=>document.getElementById(id);
+let st=JSON.parse(localStorage.getItem(KEY)||"null")||{docs:[],cur:null,fs:"15",goal:"0"};
+const now=()=>Date.now(), fmt=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+function save(){localStorage.setItem(KEY,JSON.stringify(st));$("sSaved").textContent="저장됨"}
+function cur(){return st.docs.find(d=>d.id===st.cur)}
+function newDoc(){const d={id:"d"+now(),title:"",body:"",updated:now()};st.docs.unshift(d);st.cur=d.id;save();render();$("title").focus()}
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  $("list").innerHTML="";
+  st.docs.filter(d=>!q||(d.title+d.body).toLowerCase().includes(q)).forEach(d=>{
+    const el=document.createElement("div");el.className="item"+(d.id===st.cur?" on":"");
+    el.innerHTML=`<div class="n"></div><div class="d">${fmt(d.updated)} · ${d.body.length}자</div>`;
+    el.querySelector(".n").textContent=d.title||"새 메모";
+    el.onclick=()=>{st.cur=d.id;save();render()};$("list").appendChild(el)});
+  $("cnt").textContent=st.docs.length+"개";
+  const d=cur();$("title").value=d?d.title:"";$("body").value=d?d.body:"";stats();snapList()}
+function stats(){
+  const b=$("body").value;
+  $("sChars").textContent=b.length.toLocaleString()+"자";
+  $("sNoSp").textContent="공백 제외 "+b.replace(/\s/g,"").length.toLocaleString()+"자";
+  $("sWords").textContent=(b.trim()?b.trim().split(/\s+/).length:0).toLocaleString()+"단어";
+  daily();
+}
+// ── 매일 1000자 ──
+const GOAL=1000, dkey=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+st.days=st.days||{}; st.base=st.base||{};
+function track(d){const k=dkey(now());if(!st.base[k])st.base={[k]:{}};const B=st.base[k];
+  if(!(d.id in B))B[d.id]=d._prev??d.body.length;
+  st.days[k]=Object.entries(B).reduce((s,[id,b])=>{const x=st.docs.find(z=>z.id===id);return s+(x?Math.max(0,x.body.length-b):0)},0)}
+function daily(){const k=dkey(now()),v=st.days[k]||0,p=Math.min(100,Math.round(v/GOAL*100));
+  $("sGoal").innerHTML=`<span class="bar${v>=GOAL?" done":""}"><i style="width:${p}%"></i></span> ${v.toLocaleString()} / ${GOAL.toLocaleString()}`;
+  let s=0,t=new Date();if(!((st.days[k]||0)>=GOAL))t.setDate(t.getDate()-1);
+  while((st.days[dkey(t)]||0)>=GOAL){s++;t.setDate(t.getDate()-1)}
+  $("sStreak").textContent=`연속 ${s}일`;
+  let h="";for(let i=13;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const n=st.days[dkey(x)]||0;h+=`<i class="${n>=GOAL?"ok":n>0?"p":""}" title="${dkey(x)} · ${n}자"></i>`}
+  $("sDots").innerHTML=h;routine()}
+// ── 루틴 ──
+st.rt=st.rt||{};
+const weekKey=t=>{const d=new Date(t);const ws=+(st.weekStart??1);const day=(d.getDay()-ws+7)%7;d.setDate(d.getDate()-day);return "W"+dkey(d)};
+function routine(){const k=dkey(now()),r=st.rt[k]||{},wk=weekKey(now()),done1=(st.days[k]||0)>=GOAL,done2=!!r.revise,done3=!!st.rt[wk];
+  const isSun=(new Date().getDay()+1)%7===+(st.weekStart??1);
+  const row=(ok,txt,btn)=>`<div class="r${ok?" ok":""}"><span class="c">${ok?"✓":""}</span>${txt}${btn&&!ok?btn:""}</div>`;
+  $("routine").innerHTML=`<b>오늘</b>`+
+    row(done1,"1000자 쓰기")+
+    row(done2,"고치기 10분",`<button id="rStart">시작</button>`)+
+    row(done3,`이번 주 한 편 다듬기${isSun&&!done3?" · 오늘 마감":""}`,`<button id="rWeek">완료</button>`)+
+    `<div class="tip">막히면 <a href="#" id="rFree">${free?"자유 쓰기 끄기":"자유 쓰기"}</a> — 지우지 말고 쏟아 쓰기</div>`;
+  $("rStart")&&($("rStart").onclick=startRevise);
+  $("rWeek")&&($("rWeek").onclick=()=>{if(!confirm("이번 주 한 편을 다 다듬었나요? 지금 버전도 함께 저장해요."))return;$("bSnap").click();st.rt[wk]=true;save();routine()});
+  $("rFree").onclick=e=>{e.preventDefault();free=!free;$("app").classList.toggle("free",free);routine()}}
+let free=false,rTimer=null;
+function startRevise(){let left=600;$("revise").classList.add("on");clearInterval(rTimer);
+  const tick=()=>{$("rTime").textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;
+    if(left--<=0){clearInterval(rTimer);const k=dkey(now());st.rt[k]={...(st.rt[k]||{}),revise:true};save();routine();$("rTime").textContent="완료 ✓"}};
+  tick();rTimer=setInterval(tick,1000)}
+function openToday(){const k=dkey(now());let d=st.docs.find(x=>x.title===k);
+  if(!d){d={id:"d"+now(),title:k,body:"",updated:now()};st.docs.unshift(d)}st.cur=d.id;save();render();$("body").focus()}
+let timer;function edit(){const d=cur();if(!d)return;d._prev=d.body.length;d.title=$("title").value;d.body=$("body").value;d.updated=now();track(d);delete d._prev;
+  stats();$("sSaved").textContent="저장 중…";clearTimeout(timer);timer=setTimeout(()=>{save();render();$("body").focus()},800)}
+$("title").oninput=edit;$("body").oninput=edit;
+// 붙여넣기 막기 (기본 켜짐) — 내 손으로 쓴 글만
+if(st.noPaste===undefined)st.noPaste=true;$("noPaste").checked=st.noPaste;
+$("noPaste").onchange=e=>{st.noPaste=e.target.checked;save()};
+function blockMsg(){const s=$("sSaved"),o=s.textContent;s.textContent="붙여넣기는 막혀 있어요 — 직접 써 보세요";s.style.color="var(--accent)";
+  setTimeout(()=>{s.textContent=o;s.style.color=""},2200)}
+["paste","drop"].forEach(ev=>$("body").addEventListener(ev,e=>{if(st.noPaste){e.preventDefault();blockMsg()}}));
+$("body").addEventListener("keydown",e=>{if(free&&(e.key==="Backspace"||e.key==="Delete")){e.preventDefault();return}if(e.key==="Tab"){e.preventDefault();document.execCommand("insertText",false,"    ")}});
+$("q").oninput=render;$("bNew").onclick=newDoc;
+$("bDel").onclick=()=>{const d=cur();if(!d)return;if(!confirm(`'${d.title||"새 메모"}' 문서를 삭제할까요?`))return;
+  st.docs=st.docs.filter(x=>x.id!==d.id);st.cur=st.docs[0]?.id||null;if(!st.cur)newDoc();else{save();render()}};
+function dl(ext){const d=cur();if(!d)return;const name=(d.title||"새 메모").replace(/[\\/:*?"<>|]/g,"_");
+  const text=ext==="md"?`# ${d.title||"새 메모"}\n\n${d.body}`:`${d.title}\n\n${d.body}`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=`${name}.${ext}`;a.click()}
+$("bOpen").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;let t=await f.text(),title=f.name.replace(/\.(txt|md)$/i,"");
+  const m=t.match(/^# (.+)\n+/);if(m){title=m[1];t=t.slice(m[0].length)}
+  const d={id:"d"+now(),title,body:t,updated:now()};st.docs.unshift(d);st.cur=d.id;save();render();e.target.value=""};
+function snapList(){const d=cur(),s=$("snaps");s.innerHTML='<option value="">이전 버전</option>';
+  (d?.snaps||[]).forEach((x,i)=>{const o=document.createElement("option");o.value=i;o.textContent=`${fmt(x.at)} · ${x.body.length}자`;s.appendChild(o)})}
+$("bSnap").onclick=()=>{const d=cur();if(!d)return;d.snaps=d.snaps||[];d.snaps.unshift({at:now(),title:d.title,body:d.body});d.snaps=d.snaps.slice(0,20);save();snapList();$("sSaved").textContent="버전 저장됨 "+fmt(now())};
+$("snaps").onchange=e=>{const d=cur(),i=e.target.value;if(i==="")return;const x=d.snaps[+i];
+  if(confirm(`${fmt(x.at)} 버전으로 되돌릴까요? (지금 내용은 버전으로 먼저 보관해요)`)){d.snaps.unshift({at:now(),title:d.title,body:d.body});d.title=x.title;d.body=x.body;d.updated=now();save();render()}
+  e.target.value=""};
+$("ws").value=String(st.weekStart??1);$("ws").onchange=e=>{st.weekStart=+e.target.value;save();routine()};
+$("bBak").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(st)],{type:"application/json"}));a.download=`1000-backup-${dkey(now())}.json`;a.click()};
+$("bRes").onclick=()=>$("resFile").click();
+$("resFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.docs))throw 0;if(!confirm("백업으로 덮어쓸까요? 지금 내용은 사라져요."))return;st=x;save();location.reload()}catch(_){alert("백업 파일을 읽지 못했어요.")}};
+$("bTxt").onclick=()=>dl("txt");$("bMd").onclick=()=>dl("md");
+$("fs").value=st.fs;document.documentElement.style.setProperty("--fs",st.fs+"px");
+$("fs").onchange=e=>{st.fs=e.target.value;document.documentElement.style.setProperty("--fs",st.fs+"px");save()};
+$("bToday").onclick=openToday;
+$("bFocus").onclick=()=>$("app").classList.toggle("focus");
+// 가리기 화면 (업무용 표)
+(function(){const rows=[["구분","항목","담당","진행","비고"],["운영","주간 회의 자료","팀","진행 중","수요일"],["운영","월간 비용 정리","팀","완료",""],["기획","신규 프로젝트 검토","팀","검토",""],["관리","재고 점검","팀","예정","월말"],["보고","주간 보고서","팀","작성 중",""]];
+  $("ctab").innerHTML=rows.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join("")+"</tr>").join("")+
+  Array.from({length:25},()=>"<tr>"+"<td>&nbsp;</td>".repeat(5)+"</tr>").join("")})();
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){document.body.classList.toggle("covered");e.preventDefault()}
+  if(e.ctrlKey&&!e.shiftKey&&e.key.toLowerCase()==="n"){e.preventDefault();newDoc()}
+  if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="f"){e.preventDefault();$("app").classList.toggle("focus")}
+  if(e.ctrlKey&&e.key.toLowerCase()==="s"){e.preventDefault();save()}
+});
+document.querySelectorAll(".menu .drop button").forEach(b=>b.addEventListener("click",()=>b.closest("details").open=false));
+$("rClose").onclick=e=>{e.preventDefault();$("revise").classList.remove("on");clearInterval(rTimer)};
+$("cover").onclick=()=>document.body.classList.remove("covered");
+if(!st.welcomed){st.welcomed=true;st.docs.push({id:"welcome",title:"1000에 오신 걸 환영해요",updated:now(),body:"AI 없이, 내 생각으로, 매일 조금씩.\n\n· 하루 1000자만 써요. 잘 쓰려 하지 않아도 괜찮아요.\n· 다 쓰면 '고치기 10분'으로 다시 읽어요.\n· 막히면 '자유 쓰기' — 지우지 말고 쏟아 써요.\n· 붙여넣기는 막혀 있어요. 내 손으로 쓴 글만 남겨요.\n· Esc를 누르면 업무 화면으로 바뀌어요.\n\n글은 이 브라우저에만 저장돼요. 가끔 ··· → 전체 백업을 눌러 주세요."})}
+openToday();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
