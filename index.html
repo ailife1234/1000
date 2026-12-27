@@ -95,7 +95,7 @@
   <div class="work">
     <div class="menubar">
       <button id="bToday" title="오늘 날짜 메모">오늘</button>
-      <button id="bNew" title="새 메모 (Ctrl+N)">새 메모</button>
+      <button id="bNew" title="새 메모 (Alt+N)">새 메모</button>
       <button id="bSnap" title="지금 버전 보관">버전 저장</button>
       <details class="menu"><summary>···</summary><div class="drop">
         <label>이전 버전 <select id="snaps"><option value="">선택</option></select></label>
@@ -150,7 +150,8 @@ const now=()=>Date.now(), fmt=t=>{const d=new Date(t);return `${d.getMonth()+1}/
 function save(){localStorage.setItem(KEY,JSON.stringify(st));$("sSaved").textContent="저장됨"}
 function cur(){return st.docs.find(d=>d.id===st.cur)}
 function newDoc(){const d={id:"d"+now(),title:"",body:"",updated:now()};st.docs.unshift(d);st.cur=d.id;save();render();$("title").focus()}
-function render(){
+function render(){renderList();const d=cur();$("title").value=d?d.title:"";$("body").value=d?d.body:"";stats();snapList()}
+function renderList(){
   const q=$("q").value.trim().toLowerCase();
   $("list").innerHTML="";
   st.docs.filter(d=>!q||(d.title+d.body).toLowerCase().includes(q)).forEach(d=>{
@@ -158,8 +159,7 @@ function render(){
     el.innerHTML=`<div class="n"></div><div class="d">${fmt(d.updated)} · ${d.body.length}자</div>`;
     el.querySelector(".n").textContent=d.title||"새 메모";
     el.onclick=()=>{st.cur=d.id;save();render()};$("list").appendChild(el)});
-  $("cnt").textContent=st.docs.length+"개";
-  const d=cur();$("title").value=d?d.title:"";$("body").value=d?d.body:"";stats();snapList()}
+  $("cnt").textContent=st.docs.length+"개"}
 function stats(){
   const b=$("body").value;
   $("sChars").textContent=b.length.toLocaleString()+"자";
@@ -199,10 +199,11 @@ function startRevise(){let left=600;$("revise").classList.add("on");clearInterva
   const tick=()=>{$("rTime").textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;
     if(left--<=0){clearInterval(rTimer);const k=dkey(now());st.rt[k]={...(st.rt[k]||{}),revise:true};save();routine();$("rTime").textContent="완료 ✓"}};
   tick();rTimer=setInterval(tick,1000)}
-function openToday(){const k=dkey(now());let d=st.docs.find(x=>x.title===k);
-  if(!d){d={id:"d"+now(),title:k,body:"",updated:now()};st.docs.unshift(d)}st.cur=d.id;save();render();$("body").focus()}
+function openToday(){const k=dkey(now());let d=st.docs.find(x=>x.date===k)||st.docs.find(x=>!x.date&&x.title===k);
+  if(d)d.date=k;
+  if(!d){d={id:"d"+now(),date:k,title:k,body:"",updated:now()};st.docs.unshift(d)}st.cur=d.id;save();render();$("body").focus()}
 let timer;function edit(){const d=cur();if(!d)return;d._prev=d.body.length;d.title=$("title").value;d.body=$("body").value;d.updated=now();track(d);delete d._prev;
-  stats();$("sSaved").textContent="저장 중…";clearTimeout(timer);timer=setTimeout(()=>{save();render();$("body").focus()},800)}
+  stats();$("sSaved").textContent="저장 중…";clearTimeout(timer);timer=setTimeout(()=>{save();renderList()},800)}
 $("title").oninput=edit;$("body").oninput=edit;
 // 붙여넣기 막기 (기본 켜짐) — 내 손으로 쓴 글만
 if(st.noPaste===undefined)st.noPaste=true;$("noPaste").checked=st.noPaste;
@@ -242,10 +243,11 @@ $("bFocus").onclick=()=>$("app").classList.toggle("focus");
   Array.from({length:25},()=>"<tr>"+"<td>&nbsp;</td>".repeat(5)+"</tr>").join("")})();
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){document.body.classList.toggle("covered");e.preventDefault()}
-  if(e.ctrlKey&&!e.shiftKey&&e.key.toLowerCase()==="n"){e.preventDefault();newDoc()}
+  if(e.altKey&&e.key.toLowerCase()==="n"){e.preventDefault();newDoc()}
   if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="f"){e.preventDefault();$("app").classList.toggle("focus")}
   if(e.ctrlKey&&e.key.toLowerCase()==="s"){e.preventDefault();save()}
 });
+document.addEventListener("click",e=>{document.querySelectorAll(".menu[open]").forEach(m=>{if(!m.contains(e.target))m.open=false})});
 document.querySelectorAll(".menu .drop button").forEach(b=>b.addEventListener("click",()=>b.closest("details").open=false));
 $("rClose").onclick=e=>{e.preventDefault();$("revise").classList.remove("on");clearInterval(rTimer)};
 $("cover").onclick=()=>document.body.classList.remove("covered");
